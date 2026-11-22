@@ -1,3 +1,298 @@
+// 1.
+
+type Result<T, E> =
+    
+    | {
+
+        success: true,
+        data: T
+    }
+    |
+    {
+
+        success: false,
+        error: E
+    };
+
+
+// 2.
+
+type User = {
+
+    id: number;
+    name: string;
+};
+
+
+// 3.
+
+type UserError = 
+
+    | "NOT_FOUND"
+    | "INVALID_ID";
+
+
+// 4.
+
+async function getUser(id: number): Promise<Result<User, UserError>> {
+
+    if (id <= 0){
+
+        return {
+
+            success: false,
+            error: "INVALID_ID"
+        }
+    }
+    
+    if (id !== 1){
+
+        return {
+
+            success: false,
+            error: "NOT_FOUND"
+        }
+    }
+
+    return {
+
+        success: true,
+        data: {
+
+            id: 1,
+            name: "Lukas"
+        }
+    }
+};
+
+
+// 5.
+
+const result = await getUser(1);
+
+if (result.success === true){
+
+    console.log(result.data.name);
+    
+} else if (result.success === false){
+
+
+    console.log(result.error)
+};
+
+
+// 6.
+
+const result2 = await getUser(-1);
+if (result2.success === true){
+
+    console.log(result2.data.name);
+} else if (result2.success === false){
+
+
+    console.log(result2.error)
+};
+
+
+const result3 = await getUser(5);
+
+if (result3.success === true){
+
+    console.log(result3.data.name);
+} else if (result3.success === false){
+
+
+    console.log(result3.error)
+};
+
+
+// 7.
+
+class ApiError extends Error {
+
+    public statusCode: number;
+
+    constructor(
+
+        message: string,
+        statusCode: number
+    ) {
+
+        super(message);
+
+        this.statusCode = statusCode;
+    }
+
+};
+
+
+// 8.
+
+async function loadProfile(shouldFail: boolean): Promise<Result<string, ApiError>> {
+
+    if (shouldFail === true){
+
+        return {
+
+            success: false,
+            error: new ApiError("Profile not found", 404)
+        };
+    }
+
+    return {
+
+        success: true,
+        data: "Profile loaded"
+    }
+}
+
+
+
+// 9.
+
+const result4 = await loadProfile(true);
+
+if (result4.success === true){
+
+    console.log(result4.data);
+} else if (result4.success === false){
+
+    console.log(result4.error.message);
+    console.log(result4.error.statusCode);
+}
+
+
+// 10.
+
+async function loadProfileWithThrow(shouldFail: boolean): Promise<string> {
+
+    if (shouldFail === true){
+
+        throw new ApiError("Error", 1)
+    }
+
+    return "Profile loaded";
+};
+
+
+try {
+
+    const profile = await loadProfileWithThrow(true);
+
+    console.log(profile);
+
+} catch (error) {
+
+    if (error instanceof ApiError) {
+        console.log(error.message);
+        console.log(error.statusCode);
+    }
+}
+
+/*
+loadProfile()
+→ erwartbarer Fehler wird als Result zurückgegeben
+→ Promise bleibt fulfilled
+→ Prüfung über result.success
+
+loadProfileWithThrow()
+→ ApiError wird geworfen
+→ Promise wird rejected
+→ await wirft
+→ try/catch nötig
+*/
+
+
+// 11
+
+type ValidationError =
+    | {
+
+        type: "MISSING_NAME";
+    }
+    | {
+
+        type: "INVALID_AGE";
+        age: number;
+    };
+
+
+async function loadProfile2(shouldFail: boolean): Promise<Result<string, ValidationError>> {
+
+    if (shouldFail === true){
+
+        return {
+
+            success: false,
+            error: {
+
+                type: "MISSING_NAME"
+            }
+        };
+    }
+
+    return {
+
+        success: true,
+        data: "Profile loaded"
+    }
+};
+
+
+const result5 = await loadProfile2(true);
+
+if (result5.success === false){
+
+    console.log(result5.error.type);
+}
+
+
+
+// 12.
+
+
+async function createUser(name: string,age: number): Promise<Result<User, ValidationError>> {
+
+    if (name === ""){
+
+        return {
+
+            success: false,
+            error: {
+
+                type: "MISSING_NAME"
+            }
+        }
+    } else if(age < 0){
+
+        return {
+
+            success: false,
+            error: {
+
+                type: "INVALID_AGE",
+                age: age
+            }
+        }
+    }
+
+    return {
+
+        success: true,
+        data: {
+            id: 2,
+            name: "Anna"
+        }
+    }
+}
+
+
+// 13.
+
+// siehe Verständnisfragen
+
+
+
 
 
 
