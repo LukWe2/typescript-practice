@@ -1,11 +1,4 @@
 // 34 – Type Guards / Type Predicates
-// Behandle externe bzw. unbekannte Daten zunächst als unknown und erstelle einen eigenen Type Guard isUser(value: unknown): value is User.
-// Prüfe zur Runtime zuerst, ob der Wert wirklich ein nicht-null Objekt ist, und kontrolliere danach sowohl das Vorhandensein aller erforderlichen Properties als auch deren tatsächliche Runtime-Typen.
-// Teste den Guard mit gültigen User-Daten, ungültigen Objekten und komplett anderen unknown-Werten; greife erst nach erfolgreichem Guard sicher auf User-Properties zu.
-// Erstelle anschließend isUserArray(value: unknown): value is User[], das zuerst Array.isArray(...) verwendet und danach mit every(isUser) jedes Element validiert.
-// Erstelle zusätzlich einen eigenen Type Predicate für eine Union wie Developer | Designer und narrowe damit gezielt auf Developer.
-// Zeige außerdem bewusst mit einem unsicheren Guard wie isUserUnsafe(), dass TypeScript einem selbst geschriebenen value is User vertraut, obwohl die Implementierung theoretisch falsch sein kann.
-// Verstehe dadurch den Unterschied zwischen einem echten Runtime-Check per Type Guard und einer bloßen Type Assertion mit as, die keinerlei Daten validiert.
 // hier unsere Typeguard-Funktion die checkt ob Properties vorhanden sind mit "in value" und ob Properties richtigen Typen haben mit typeof value.x === "y"
 // value is User als Rückgabewert sagt, wenn die gesamte Funktion isUser true zurückgibt (also alle Checks im return true sind und vorher der if-Block nicht false zurückgibt), dann darf value als User gesehen werden
 // (aber nur innerhalb des if-Blocks mit dem Check, nicht vorher oder nachher also außerhalb, diese "Zuordnung" zum User Typ ist nur innerhalb der Bedingung gültig!)
