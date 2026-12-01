@@ -45,6 +45,10 @@ async function main(): Promise<void> {
         // User konnte nicht geladen werden! Error: Request fehlgeschlagen! HTTP-Statuscode: 404
         console.log(user03);
 
+        // Hinweis: Durch das jeweilige await werden die drei HTTP-Requests sequenziell ausgeführt also nacheinander
+        // Erst wenn der erste User vollständig geladen wurde, startest du den zweiten HTTP-Request
+        // könnten die Requests mit Promise.all() oder anderer Promise-Funktion auch concurrent ausführen
+
     } catch (error){
 
         // 6.
@@ -54,6 +58,37 @@ async function main(): Promise<void> {
 }
 
 main().catch(console.error);
+
+
+
+// 8.
+
+// fetch() startet beim Aufruf die HTTP-Anfrage und gibt
+// ein Promise<Response> zurück.
+
+// Durch await fetch() erhalten wir bei erfolgreicher
+// Erfüllung das tatsächliche Response-Objekt.
+
+// response.ok prüft, ob der HTTP-Statuscode zwischen
+// 200 und 299 liegt. Bei einem HTTP-Fehler wird das
+// Promise von fetch() nicht automatisch rejected.
+
+// Deshalb werfen wir bei !response.ok selbst einen Error.
+
+// response.json() liest den Body ein, parst dessen
+// JSON-Inhalt und gibt ein Promise<any> zurück.
+
+// Durch await erhalten wir den tatsächlichen JavaScript-Wert,
+// den wir zunächst als unknown typisieren.
+
+// Durch return data wird das eigene Promise von loadUser()
+// mit den erhaltenen Daten erfüllt.
+
+// Wird innerhalb von loadUser() ein unbehandelter Fehler
+// geworfen, wird das Promise von loadUser() rejected.
+
+// main() wartet durch await loadUser() auf dessen Ergebnis.
+// Bei einer Rejection wird der Fehler im catch-Block behandelt.
 
 
 
