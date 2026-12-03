@@ -62,3 +62,4 @@ export {};
 // - Wann wird das Promise von loadUser() erfüllt?
 // - Was passiert bei einem HTTP-Fehler?
 // - Warum wartet main() auf loadUser()?
+//# sourceMappingURL=exercises.js.map
