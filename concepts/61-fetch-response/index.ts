@@ -28,6 +28,7 @@ async function loadPost2(id: number): Promise<unknown> {
         }
     };
 
+    
     // 3. 
     const response = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, options);
 
@@ -36,7 +37,9 @@ async function loadPost2(id: number): Promise<unknown> {
         throw new Error(`Fehler bei der Anfrage!: ${response.status}`);
     }
 
+
     // 4.
+
     console.log(response.status);
     console.log(response.statusText);
     console.log(response.ok);
