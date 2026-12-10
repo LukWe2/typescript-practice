@@ -1,125 +1,171 @@
 // 1.
-// Implementiere einen Type Guard:
+// Implementiere folgenden spezifischen Type Guard:
 //
 // function isUser(value: unknown): value is User
 //
-// Überprüfe, ob der übergebene Wert ein Objekt und nicht
-// null ist und alle erforderlichen Properties mit den
-// erwarteten Datentypen besitzt.
+// Überprüfe zur Runtime, ob:
 //
-// Durchlaufe anschließend das vorgegebene testData-Array
-// und überprüfe jedes Element mit deinem Type Guard.
+// - value ein Objekt ist,
+// - value nicht null ist,
+// - alle benötigten Properties vorhanden sind,
+// - alle benötigten Properties den richtigen Typ besitzen.
 //
-// Gib jeweils aus, ob es sich um einen gültigen oder
-// ungültigen User handelt.
+// Iteriere anschließend über testData und überprüfe
+// jeden einzelnen Wert mit isUser().
 //
-// Wenn ein User gültig ist, gib zusätzlich dessen
-// name-Property in Großbuchstaben aus.
+// Gib bei gültigen User-Objekten den Namen in
+// Großbuchstaben aus.
 //
-// Beobachte insbesondere das Objekt mit den zusätzlichen
-// Properties age und semester.
+// Gib bei ungültigen Werten eine entsprechende Meldung aus.
+
+
 
 
 // 2.
-// Implementiere einen weiteren Type Guard:
+// Implementiere folgenden spezifischen Type Guard:
 //
 // function isPost(value: unknown): value is Post
 //
-// Überprüfe alle erforderlichen Properties und deren
-// tatsächliche Datentypen.
+// Überprüfe alle benötigten Properties und deren Typen.
+//
+// Erzeuge anschließend selbst drei Testobjekte:
+//
+// - einen gültigen Post,
+// - einen Post mit einer fehlenden Property,
+// - einen Post mit einem falschen Property-Typ.
+//
+// Teste alle drei Objekte mit isPost().
+
+
 
 
 // 3.
-// Implementiere eine asynchrone Funktion:
+// Implementiere folgende asynchrone Funktion:
 //
 // async function loadUser(id: number): Promise<User>
 //
-// Lade einen User von JSONPlaceholder über den Endpunkt:
+// Die Funktion soll:
 //
-// https://jsonplaceholder.typicode.com/users/{id}
+// a) Einen User über folgenden Endpoint laden:
 //
-// Prüfe den HTTP-Statuscode, lies den JSON-Body aus,
-// behandle die Daten zunächst als unknown und validiere
-// diese anschließend mit deinem Type Guard.
+//    `${BASE_URL}/users/${id}`
 //
-// Wirf einen Error, falls der HTTP-Status nicht erfolgreich
-// ist oder die erhaltenen Daten ungültig sind.
+// b) Den HTTP-Status überprüfen und bei einem
+//    nicht erfolgreichen Status einen Fehler werfen.
 //
-// Gib andernfalls die validierten Daten zurück.
+// c) Den Response-Body als JSON einlesen und die
+//    erhaltenen Daten zunächst als unknown behandeln.
+//
+// d) Die Daten mithilfe von isUser() validieren.
+//
+// e) Bei ungültigen Daten einen Fehler werfen.
+//
+// f) Die validierten User-Daten zurückgeben.
 //
 // Verwende keine Type Assertion mit as User.
 
 
+
+
 // 4.
-// Implementiere eine Assertion Function:
+// Implementiere folgende Assertion Function:
 //
 // function assertPost(value: unknown): asserts value is Post
 //
-// Verwende intern deinen bereits implementierten
-// Type Guard isPost().
+// Verwende innerhalb der Funktion den bereits
+// implementierten Type Guard isPost().
 //
-// Wirf einen Error, falls die Daten ungültig sind.
+// Wirf einen Fehler, wenn value kein gültiger Post ist.
 //
-// Implementiere anschließend eine asynchrone Funktion:
+// Implementiere anschließend:
 //
 // async function loadPost(id: number): Promise<Post>
 //
-// Lade einen Post von JSONPlaceholder über den Endpunkt:
+// Lade einen Post über folgenden Endpoint:
 //
-// https://jsonplaceholder.typicode.com/posts/{id}
+// `${BASE_URL}/posts/${id}`
 //
-// Verwende dieses Mal deine Assertion Function zur
-// Runtime-Validierung statt eines direkten Type-Guard-Aufrufs
-// innerhalb einer if-Bedingung.
+// Überprüfe den HTTP-Status, parse den Response-Body
+// und behandle die erhaltenen Daten zunächst als unknown.
+//
+// Verwende für die Runtime-Validierung diesmal
+// assertPost() anstelle eines eigenen if-Blocks
+// mit isPost().
+//
+// Gib anschließend den validierten Post zurück.
+
+
 
 
 // 5.
-// Implementiere einen Type Guard:
+// Implementiere folgenden Type Guard:
 //
 // function isUserArray(value: unknown): value is User[]
 //
-// Überprüfe, ob value tatsächlich ein Array ist und
-// jedes einzelne Element dem Typ User entspricht.
+// Überprüfe, ob es sich bei value um ein Array handelt
+// und ob alle enthaltenen Elemente gültige User sind.
 //
-// Verwende hierfür deinen bestehenden Type Guard isUser().
+// Verwende hierfür deinen bereits implementierten
+// Type Guard isUser().
 //
-// Teste den Type Guard zusätzlich mit:
-// - einem Array ausschließlich gültiger User
-// - einem Array mit mindestens einem ungültigen User
-// - einem leeren Array
-// - einem einzelnen User-Objekt statt eines Arrays
+// Teste die Funktion mit:
+//
+// - einem Array ausschließlich gültiger User,
+// - einem Array mit mindestens einem ungültigen User,
+// - einem leeren Array,
+// - einem einzelnen gültigen User-Objekt.
+//
+// Gib die jeweiligen Ergebnisse aus.
+
+
 
 
 // 6.
-// Implementiere eine asynchrone Funktion:
+// Implementiere folgende asynchrone Funktion:
 //
 // async function loadUsers(): Promise<User[]>
 //
-// Lade alle User von:
+// Lade alle User über folgenden Endpoint:
 //
-// https://jsonplaceholder.typicode.com/users
+// `${BASE_URL}/users`
 //
-// Führe eine HTTP-Statusprüfung, JSON-Parsing und
-// Runtime-Validierung mit isUserArray() durch.
+// Überprüfe den HTTP-Status und parse den Response-Body.
 //
-// Gib das validierte User-Array zurück.
+// Behandle die erhaltenen Daten zunächst als unknown.
 //
-// Verwende anschließend eine passende Array-Methode,
-// um ein Array mit den Namen aller User zu erzeugen.
+// Validiere das gesamte Array mithilfe von isUserArray().
+//
+// Wirf bei ungültigen Daten einen Fehler.
+//
+// Gib anschließend das validierte User-Array zurück.
+
+
 
 
 // 7.
-// Implementiere einen generischen Funktionstyp:
+// Definiere folgenden generischen Funktionstyp:
 //
 // Validator<T>
 //
-// Dieser Typ soll eine Funktion beschreiben,
-// die einen Wert vom Typ unknown entgegennimmt
-// und als Type Guard für den Typ T dient.
+// Der Funktionstyp soll die Signatur eines Type Guards
+// beschreiben, welcher:
+//
+// - einen Wert vom Typ unknown entgegennimmt,
+// - mithilfe eines Type Predicates auf T narrowt.
+//
+// Überprüfe anschließend, ob du deine bereits
+// implementierten Type Guards folgenden Variablen
+// zuweisen kannst:
+//
+// const userValidator: Validator<User>
+// const postValidator: Validator<Post>
+// const userArrayValidator: Validator<User[]>
+
+
 
 
 // 8.
-// Implementiere eine generische asynchrone API-Funktion:
+// Implementiere folgende generische asynchrone Funktion:
 //
 // async function fetchData<T>(
 //     url: string,
@@ -128,101 +174,142 @@
 //
 // Die Funktion soll:
 //
-// - Einen GET-Request an die übergebene URL senden.
-// - Auf das Response-Objekt warten.
-// - Den HTTP-Status überprüfen.
-// - Den JSON-Body vollständig auslesen und parsen.
-// - Die erhaltenen Daten zunächst als unknown behandeln.
-// - Die übergebene Validierungsfunktion aufrufen.
-// - Bei ungültigen Daten einen Error werfen.
-// - Bei gültigen Daten diese zurückgeben.
+// a) Einen GET-Request an die übergebene URL durchführen.
+//
+// b) Den HTTP-Status überprüfen und bei einem
+//    nicht erfolgreichen Status einen Fehler werfen.
+//
+// c) Den Response-Body als JSON einlesen.
+//
+// d) Die erhaltenen Daten zunächst als unknown behandeln.
+//
+// e) Die übergebene Validierungsfunktion aufrufen.
+//
+// f) Bei ungültigen Daten einen Fehler werfen.
+//
+// g) Die validierten Daten zurückgeben.
 //
 // Verwende keine Type Assertion mit as T.
 //
-// Die Funktion soll für unterschiedliche Datentypen
+// Die Funktion soll unabhängig vom konkreten Datentyp
 // wiederverwendbar sein.
 
 
+
+
 // 9.
-// Verwende deine generische fetchData()-Funktion, um:
+// Implementiere folgende asynchrone Testfunktion:
 //
-// - einen einzelnen User zu laden,
-// - einen einzelnen Post zu laden,
-// - ein Array aller User zu laden.
+// async function testFetchData(): Promise<void>
+//
+// Lade mithilfe deiner generischen fetchData()-Funktion:
+//
+// - einen einzelnen User,
+// - einen einzelnen Post,
+// - ein Array aller User.
+//
+// Verwende die entsprechenden URLs und Type Guards.
 //
 // Gib bei einem Aufruf den generischen Typparameter
-// explizit an.
+// explizit an und lasse ihn bei den übrigen Aufrufen
+// automatisch inferieren.
 //
-// Verwende bei den anderen Aufrufen Type Inference,
-// sodass TypeScript den generischen Typparameter
-// automatisch inferiert.
+// Gib anschließend aus:
 //
-// Notiere jeweils in einem Kommentar, welchen Typ
-// die Ergebnisvariablen besitzen.
+// - den Namen des Users,
+// - den Titel des Posts,
+// - die Anzahl der User,
+// - ein Array mit den Namen aller User.
 //
-// Gib anschließend ausgewählte Properties der
-// validierten Daten aus.
+// Fange mögliche Fehler mit try/catch auf.
+
+
 
 
 // 10.
-// Lade einen User und einen Post concurrent,
-// sodass du mit einem einzigen await auf beide
-// Ergebnisse warten kannst.
+// Implementiere folgende asynchrone Funktion:
 //
-// Verwende hierfür deine generische fetchData()-Funktion
-// und ein bereits gelerntes Promise-Konzept.
+// async function testConcurrentRequests(): Promise<void>
 //
-// Speichere die beiden Ergebnisse mittels Destructuring
-// in zwei separaten Variablen.
+// Lade mithilfe von fetchData() einen User und einen Post
+// concurrent.
 //
-// Gib anschließend den Namen des Users und
-// den Titel des Posts aus.
+// Verwende Promise.all(), um beide Ergebnisse gemeinsam
+// abzuwarten.
 //
-// Notiere die Typen der beiden Ergebnisvariablen
-// und den Typ des gemeinsamen Promises.
+// Verwende Array Destructuring, um die beiden Ergebnisse
+// in separaten Variablen zu speichern.
+//
+// Gib anschließend den Namen des Users und den Titel
+// des Posts aus.
+//
+// Fange mögliche Fehler mit try/catch auf.
+
+
 
 
 // 11.
-// Teste deine generische API-Funktion absichtlich
-// mit fehlerhaften Aufrufen:
+// Implementiere folgende zwei asynchrone Funktionen:
 //
-// a) Verwende eine nicht existierende User-ID,
-//    beispielsweise 99999, zusammen mit isUser.
+// async function testHttpError(): Promise<void>
 //
-// b) Lade einen existierenden User vom User-Endpunkt,
-//    übergib aber den Type Guard isPost.
+// async function testValidationError(): Promise<void>
 //
-// Behandle beide Fehler jeweils mit einem eigenen
-// try/catch-Block.
+// a) testHttpError():
 //
-// Erkläre anschließend in Kommentaren:
+//    Versuche, mithilfe von fetchData() einen nicht
+//    existierenden User zu laden.
 //
-// - An welcher Stelle wird jeweils der Fehler erkannt?
-// - Welches Promise wird fulfilled bzw. rejected?
-// - Warum verhindert TypeScript den falschen Validator
-//   nicht bereits zur Compile Time?
-// - Welchen Typ inferiert TypeScript beim zweiten Aufruf?
-// - Warum wird das Promise von fetchData() rejected,
-//   obwohl fetch() und möglicherweise auch .json()
-//   erfolgreich waren?
+//    Verwende folgende URL:
+//
+//    `${BASE_URL}/users/99999`
+//
+//    Verwende isUser als Validator.
+//
+//    Fange den auftretenden Fehler auf und gib ihn aus.
+//
+//
+// b) testValidationError():
+//
+//    Lade mithilfe von fetchData() einen existierenden
+//    User über folgende URL:
+//
+//    `${BASE_URL}/users/1`
+//
+//    Übergib aber absichtlich isPost als Validator.
+//
+//    Fange den auftretenden Validierungsfehler auf
+//    und gib ihn aus.
+
+
 
 
 // 12.
-// Implementiere eine asynchrone main()-Funktion:
+// Implementiere folgende asynchrone Funktion:
 //
 // async function main(): Promise<void>
 //
-// Teste darin deine verschiedenen API-Funktionen
-// aus den vorherigen Aufgaben.
+// Teste zunächst deine spezifischen API-Funktionen:
 //
-// Verwende eine sinnvolle Fehlerbehandlung.
+// - loadUser(1)
+// - loadPost(1)
+// - loadUsers()
 //
-// Gib die jeweiligen Ergebnisse direkt nach dem
-// erfolgreichen Awaiten der entsprechenden Funktion aus.
+// Gib jeweils geeignete Properties der erhaltenen
+// Daten aus.
+//
+// Rufe anschließend folgende Testfunktionen
+// sequenziell auf:
+//
+// - testFetchData()
+// - testConcurrentRequests()
+// - testHttpError()
+// - testValidationError()
+//
+// Gib vor jedem Test eine passende Überschrift aus.
 //
 // Stelle sicher, dass absichtlich erzeugte Fehler
-// aus Aufgabe 11 separat aufgefangen werden und
-// nicht die übrigen Tests verhindern.
+// bei einem Test nicht die nachfolgenden Tests verhindern.
 //
-// Rufe main() am Ende auf und behandle gegebenenfalls
-// unbehandelte Rejections ihres Promises.
+// Rufe main() am Ende auf und behandle mögliche
+// unbehandelte Rejections ihres eigenen Promises.

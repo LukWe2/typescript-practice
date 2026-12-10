@@ -45,8 +45,409 @@ const testData: unknown[] = [
     42
 ];
 
+// 1.
+
+function isUser(value: unknown): value is User {
+
+    return (
+
+        typeof value === "object" &&
+        value !== null &&
+        "id" in value &&
+        typeof value.id === "number" &&
+        "name" in value &&
+        typeof value.name === "string" &&
+        "email" in value &&
+        typeof value.email === "string"
+    )
+}
 
 
+for (const user of testData){
+
+    if (isUser(user)){
+
+        console.log(`Users name: ${user.name.toUpperCase()}`);
+    } else {
+
+        // Kann hier nicht auf user.id zugreifen weil durch Narrowing das iterierte Data Objekt nicht vom Typ User ist!
+        console.log("User ist kein User Objekt!")
+    }
+}
+
+
+// 2.
+
+function isPost(value: unknown): value is Post {
+
+    return (
+
+        typeof value === "object" &&
+        value !== null &&
+        "id" in value &&
+        typeof value.id === "number" &&
+        "userId" in value &&
+        typeof value.userId === "number" &&
+        "title" in value &&
+        typeof value.title === "string" &&
+        "body" in value &&
+        typeof value.body === "string"
+    )
+}
+
+// Wir wollen mit Type Guard zur Runtime prüfen welcher Typ für post01, post02 und post03 erschlossen wird, deshalb hier unknown zur Typzeit und nicht Post!
+const post01: unknown = {
+
+    id: 1,
+    userId: 1,
+    title: "My Post 1",
+    body: "Image for Post 1"
+};
+
+const post02: unknown = {
+
+    id: 2,
+    userId: 1,
+    title: "My Post 2",
+};
+
+const post03: unknown = {
+
+    id: 3,
+    userId: "2",
+    title: "My Post 3",
+    body: "Image for Post 3"
+};
+
+
+console.log(isPost(post01));
+console.log(isPost(post02));
+console.log(isPost(post03));
+
+
+
+// 3.
+
+async function loadUser(id: number): Promise<User> {
+
+    // Einen User über den Endpoint laden.
+    const response = await fetch(`${BASE_URL}/users/${id}`);
+
+    // Den HTTP-Status überprüfen und bei einem nicht erfolgreichen Status einen Fehler werfen.
+    if (!response.ok){
+
+        throw new Error(`HTTPS-Fehler: ${response.status}`);
+    }
+
+    // Den Response-Body als JSON einlesen und die erhaltenen Daten zunächst als unknown behandeln.
+    const data: unknown = await response.json();
+
+    // Die Daten mithilfe von isUser() validieren.
+    if (!isUser(data)){
+
+        // Bei ungültigen Daten einen Fehler werfen.
+        throw new Error("Ungültige User Daten");
+    }
+
+    // Die validierten User-Daten zurückgeben.
+    return data;
+}
+
+
+// 4.
+
+function assertPost(value: unknown): asserts value is Post {
+
+    if (!isPost(value)){
+        
+        throw new Error("Ungültige Daten!");
+    }
+}
+
+async function loadPost(id: number): Promise<Post> {
+
+    const response = await fetch(`${BASE_URL}/posts/${id}`);
+
+    if (!response.ok){
+
+       throw new Error(`HTTPS-Fehler: ${response.status}`); 
+    }
+
+    const data: unknown = await response.json();
+
+    assertPost(data);
+
+
+    return data;
+}
+
+
+
+// 5.
+
+function isUserArray(value: unknown): value is User[] {
+
+    return (
+
+        Array.isArray(value) && 
+        value.every(isUser)
+    )
+}
+
+const usersValid = [
+
+    {
+        id: 1,
+        name: "Anna",
+        email: "anna@example.com"
+    },
+    {
+        id: 2,
+        name: "Max",
+        email: "max@example.com",
+        age: 25,
+        semester: 3
+    },
+    {
+        id: 3,
+        name: "Peter",
+        email: "peter@example.com"
+    },
+    {
+        id: 4,
+        name: "Sandra",
+        email: "sandra@example.com"
+    }
+];
+
+const usersInvalid = [
+
+    {
+        id: 1,
+        name: "Anna",
+        email: "anna@example.com"
+    },
+    {
+        id: 2,
+        name: "Max",
+        email: "max@example.com",
+        age: 25,
+        semester: 3
+    },
+    {
+        id: "3",
+        name: "Peter",
+        email: "peter@example.com"
+    },
+    {
+        id: 4,
+    }   
+];
+
+// wollen wir auch prüfen mit Type Guard zur Runtime deswegen auch hier unknown vom Typ
+const usersEmpty: unknown = [
+
+
+];
+
+const userValid: User = {
+
+    id: 1,
+    name: "Lukas",
+    email: "lukas.werner@gmail.com"
+};
+
+
+console.log(isUserArray(usersValid));
+console.log(isUserArray(usersInvalid));
+console.log(isUserArray(usersEmpty));
+console.log(isUserArray(userValid));
+
+
+
+// 6.
+
+async function loadUsers(): Promise<User[]> {
+
+    const response = await fetch(`${BASE_URL}/users`);
+
+    if (!response.ok){
+
+       throw new Error(`HTTPS-Fehler: ${response.status}`); 
+    }
+
+    const data: unknown = await response.json();
+
+    if (!isUserArray(data)){
+
+        throw new Error("Ungültige User Daten (Array)");
+    }
+
+
+    return data;
+}
+
+
+
+// 7.
+
+type Validator<T> = (value: unknown) => value is T;
+
+
+const userValidator: Validator<User> = isUser;
+
+const postValidator: Validator<Post> = isPost;
+
+const userArrayValidator: Validator<User[]> = isUserArray;
+
+
+
+// 8.
+
+async function fetchData<T>(url: string, validator: Validator<T>): Promise<T> {
+
+    // Einen GET-Request an die übergebene URL durchführen.
+    const response = await fetch(url);
+
+    // Den HTTP-Status überprüfen und bei einem nicht erfolgreichen Status einen Fehler werfen.
+    if (!response.ok){
+
+       throw new Error(`HTTPS-Fehler: ${response.status}`); 
+    }
+    
+    // Den Response-Body als JSON einlesen.
+    // Die erhaltenen Daten zunächst als unknown behandeln.
+    const data: unknown = await response.json();
+
+    // Die übergebene Validierungsfunktion aufrufen.
+    if (!validator(data)){
+
+        // Bei ungültigen Daten einen Fehler werfen.
+        throw new Error("Ungültige Daten!");
+    }
+
+    // Die validierten Daten zurückgeben.
+    return data;
+}
+
+
+
+// 9.
+
+async function testFetchData(): Promise<void> {
+
+    try {
+
+        // await nicht vergessen, ist eine asynchrone Funktion und wir wollen auf die Daten warten!
+        const user01 = await fetchData<User>(`${BASE_URL}/users/${1}`, isUser);
+
+        const post01 = await fetchData(`${BASE_URL}/posts/${1}`, isPost);
+
+        const userArray = await fetchData(`${BASE_URL}/users`, isUserArray);
+
+
+        console.log(user01.name);
+        console.log(post01.title);
+        console.log(userArray.length);
+        console.log(userArray.map((user) => { return user.name }));
+        // oder kürzer: console.log(userArray.map(user => user.name));
+    
+    } catch(error){
+
+        console.log("Fehler in den Requests!");
+    }
+}
+
+
+
+// 10.
+
+async function testConcurrentRequests(): Promise<void> {
+
+    try {
+
+        const [user01, post01] = await Promise.all([
+
+            fetchData(`${BASE_URL}/users/${1}`, isUser),
+            fetchData<Post>(`${BASE_URL}/posts/${1}`, isPost)
+        ]);
+
+
+        console.log(user01.name);
+        console.log(post01.title);
+    
+    } catch(error){
+
+        console.log("Error");
+    } 
+}
+
+
+
+// 11.
+
+async function testHttpError(): Promise<void> {
+
+    try {
+
+        await fetchData(
+            `${BASE_URL}/users/99999`,
+            isUser
+        );
+
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+
+async function testValidationError(): Promise<void> {
+
+    try {
+
+        await fetchData(
+            `${BASE_URL}/users/1`,
+            isPost
+        );
+
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+
+
+// 12.
+
+async function main(): Promise<void> {
+
+    const user01 = await loadUser(1);
+
+    const post01 = await loadPost(1);
+
+    const userArray01 = await loadUsers();
+
+    console.log(user01.name);
+
+    console.log(post01.title);
+
+    console.log(userArray01.length);
+
+    console.log("Test Fetch Data:")
+    await testFetchData();
+    
+    console.log("Test Concurrent Data Request:")
+    await testConcurrentRequests();
+    
+    console.log("Test HTTP Error:")
+    await testHttpError();
+    
+    console.log("Test Validation Error:")
+    await testValidationError();
+
+}
+
+main().catch(console.error);
 
 
 

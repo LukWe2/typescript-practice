@@ -1,8 +1,8 @@
 // 1.
 async function loadPost(id) {
-    const response = await fetch(`https://jsonplaceholder.typicode.com/users/${id}`);
+    const response = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`);
     if (!response.ok) {
-        throw new Error("Fehler bei der Anfrage!");
+        throw new Error(`Fehler bei der Anfrage: ${response.status}`);
     }
     const data = await response.json();
     return data;
@@ -16,7 +16,7 @@ async function loadPost2(id) {
         }
     };
     // 3. 
-    const response = await fetch(`https://jsonplaceholder.typicode.com/users/${id}`, options);
+    const response = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, options);
     if (!response.ok) {
         throw new Error(`Fehler bei der Anfrage!: ${response.status}`);
     }
@@ -31,8 +31,12 @@ async function loadPost2(id) {
     if (contentTypeHeaderFromResponseObject !== null) {
         console.log(contentTypeHeaderFromResponseObject.toUpperCase());
     }
+    else {
+        console.log("Heder ist nicht vorhanden!");
+    }
     // 6.
     const hasCacheControlHeader = response.headers.has("Cache-Control");
+    console.log(hasCacheControlHeader);
     // 7.
     response.headers.forEach((headerValue, headerName) => {
         console.log(`${headerName}: ${headerValue}`);
@@ -45,7 +49,7 @@ async function loadPost2(id) {
 }
 // 9.
 async function loadPostAsText(id) {
-    const response = await fetch(`https://jsonplaceholder.typicode.com/users/${id}`);
+    const response = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`);
     if (!response.ok) {
         throw new Error(`Fehler bei der Anfrage!: ${response.status}`);
     }
@@ -54,7 +58,7 @@ async function loadPostAsText(id) {
 }
 // 10.
 async function loadPostBothFormats(id) {
-    const response = await fetch(`https://jsonplaceholder.typicode.com/users/${id}`);
+    const response = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`);
     if (!response.ok) {
         throw new Error(`Fehler bei der Anfrage!: ${response.status}`);
     }
@@ -69,39 +73,65 @@ async function loadPostBothFormats(id) {
 }
 // 11.
 async function testBodyConsumption() {
-    const response = await fetch(`https://jsonplaceholder.typicode.com/users/2`);
+    const response = await fetch("https://jsonplaceholder.typicode.com/posts/2");
     if (!response.ok) {
-        throw new Error(`Fehler bei der Anfrage!: ${response.status}`);
+        throw new Error(`Fehler bei der Anfrage: ${response.status}`);
     }
     try {
         const data = await response.json();
-        const data2 = await response.json();
-        // TypeScript erkennt diesen Error beim mehrmaligen Auslesen des Bodys eines EINZIGEN zurückgegebenen Response Objekts nicht zur Compile Time sondern erst zur Runtime, weil
-        // der Body ein Datenstrom und vom Typ ReadableStream ist. Durch den ersten Aufruf von .json() wird dieser Datenstrom bereits eingelesen und verbraucht.
-        // Beim erneuten .json() versucht man erneut, denselben Datenstrom nochmal auszulesen, was nicht möglich ist.
+        const text = await response.text();
     }
     catch (error) {
-        throw new Error("Error");
+        console.error("Body wurde bereits verwendet:", error);
     }
+    // TypeScript erkennt diesen Fehler nicht zur Compile Time,
+    // da sowohl json() als auch text() auf dem Typ Response
+    // existieren und grundsätzlich aufgerufen werden dürfen.
+    // Zur Runtime wurde der Datenstrom durch den ersten
+    // Methodenaufruf allerdings bereits verbraucht.
+    // Der Runtime-Zustand des Objekts verändert sich,
+    // während dessen TypeScript-Typ weiterhin Response bleibt.
 }
 // 12.
 async function main() {
     try {
         const post01 = await loadPost(1);
-        const post02AsText = await loadPostAsText(2);
-        const post03AsBoth = await loadPostBothFormats(3);
-        const postTestBody = await testBodyConsumption();
         console.log(post01);
+        const postWithHeaders = await loadPost2(1);
+        console.log(postWithHeaders);
+        const post02AsText = await loadPostAsText(2);
         console.log(post02AsText);
+        const post03AsBoth = await loadPostBothFormats(3);
         console.log(post03AsBoth);
-        console.log(postTestBody);
+        // gibt nichts zurück also ein Promise<void>, wäre undefined wenn in Variable gespeichert und ausgegeben
+        // Korrektur: Die Funktion gibt durchaus etwas zurück, nämlich ein Promise. Dieses wird bei erfolgreichem Abschluss lediglich mit undefined erfüllt.
+        /*
+        const result = testBodyConsumption();
+        // Typ: Promise<void>
+        // Tatsächlicher Wert: Promise-Objekt
+
+        //////////////////////////////////////////
+
+        const result = await testBodyConsumption();
+        // Typ: void
+        // Tatsächlicher Wert bei erfolgreicher Erfüllung: undefined
+        */
+        await testBodyConsumption();
     }
     catch (error) {
-        throw new Error("Error!");
+        console.error("Fehler beim Laden der Daten:", error);
+    }
+    // 14.
+    try {
+        const invalidPost = await loadPost(99999);
+        console.log(invalidPost);
+    }
+    catch (error) {
+        console.error("Erwarteter HTTP-Fehler:", error);
     }
 }
+// 13.
 main().catch(console.error);
-await loadPost(9999);
 export {};
 // 1. Welche beiden Parameter besitzt die fetch()-Funktion
 // und welche Aufgabe haben diese?
