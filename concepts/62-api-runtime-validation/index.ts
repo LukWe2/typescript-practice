@@ -293,6 +293,7 @@ async function loadUsers(): Promise<User[]> {
 
 type Validator<T> = (value: unknown) => value is T;
 
+// nur zur Überprüfung ob Funktionen diesen Typen zugeordnet werden können (also ob Funktionen Shape des Valdiator<T> Typ entspricht)
 
 const userValidator: Validator<User> = isUser;
 

@@ -1,10 +1,568 @@
+const BASE_URL = "https://jsonplaceholder.typicode.com";
+
+// Erfolgreiche Anfragen
+const userUrl = `${BASE_URL}/users/1`;
+const postUrl = `${BASE_URL}/posts/1`;
+const usersUrl = `${BASE_URL}/users`;
+
+// HTTP-Fehler
+const invalidUserUrl = `${BASE_URL}/users/99999`;
+
+// Netzwerkfehler
+const networkErrorUrl = "http://127.0.0.1:1";
+
+// Parsing-Fehler
+const invalidJsonUrl = "data:text/plain,Hello World";
+
+
+// 1.
+
+class ValidationError extends Error {
+
+    constructor(message: string){
+
+        super(message);
+
+        this.name = "ValidationError";
+    }
+}
+
+const validationError01 = new ValidationError("Valdiation Error instance");
+
+console.log(validationError01.name);
+console.log(validationError01.message);
+console.log(validationError01.stack);
+
+
+// 2.
+
+class HttpError extends Error {
+
+    readonly status: number;
+
+
+    constructor(message: string, status: number){
+
+        super(message);
+
+        this.name = "HttpError";
+
+        this.status = status;
+    }
+}
+
+const httpError01 = new HttpError("Http Error instance", 404);
+
+console.log(httpError01 instanceof HttpError);
+console.log(httpError01 instanceof Error);
+console.log(httpError01 instanceof ValidationError);
+
+
+console.log(httpError01.name);
+console.log(httpError01.message);
+console.log(httpError01.status);
+
+// httpError01.status = 500;
+// TypeScript-Fehler, da status readonly ist.
+
+
+// 3.
+
+
+class NetworkError extends Error {
+
+    constructor(message: string, cause?: unknown){
+
+        super(message, { cause });
+
+        this.name = "NetworkError";
+    }
+}
+
+
+class ParseError extends Error {
+
+    constructor(message: string, cause?: unknown){
+
+        super(message, { cause });
+
+        this.name = "ParseError";
+    }
+}
+
+
+// 4.
+
+function testErrorWrapping(): void {
+
+    try {
+
+        throw new TypeError("TypeError");
+    
+    } catch(error){
+
+        throw new NetworkError("NetworkError", error);
+    }
+}
+
+// könnte hier in main-File so sein, dass Fehler propagiert werden und in main-File die Instanz des Errors dann geprüft wird
+try {
+
+    testErrorWrapping();
+
+} catch(error){
+
+    if (error instanceof NetworkError){
+
+        console.log(`Error ist ein NetworkError, Name: ${error.name}, Message: ${error.message}`);
+
+        if (error.cause instanceof TypeError){
+
+            console.log(`Error ist ein TypeError: ${error.cause.message}`)
+        }
+    }
+}
+
+
+
+// 5.
+
+async function lowerFunction1(): Promise<string> {
+
+    try {
+
+        throw new TypeError("TypeError was thrown in Exercise 5 (lowerFunction 1)!")
+    
+    } catch(error){
+
+        return "Alternative String returned in lowerFunction1!";
+    }
+}
+
+async function lowerFunction2(): Promise<string> {
+
+    try {
+
+        throw new TypeError("TypeError was thrown in Exercise 5! (lowerFunction 2)")
+    
+    } catch(error){
+
+        throw error;
+    }
+}
+
+
+async function upperFunction1(): Promise<void> {
+
+    try {
+
+        await lowerFunction1();
+
+        console.log("upperFunction1 succesfully executed without error");
+    
+    } catch(error){
+
+        console.error(error);
+    }
+}
+
+
+async function upperFunction2(): Promise<void> {
+
+    try {
+
+        await lowerFunction2();
+    
+    } catch(error){
+
+        console.log(error);
+    }
+}
+
+
+
+// 6.
+
+type Validator<T> = (value: unknown) => value is T;
+
+async function fetchData<T>(url: string, validator: Validator<T>): Promise<T> {
+
+    // response muss hier deklariert werden, sonst ist Variable nur im try/catch-Block bekannt und nicht mehr bei der HTTP-Status Prüfung
+    let response: Response;
+
+    // fangen wir lokal in dieser Funktion direkt auf und nicht erst in übergeordneter, weil Fehler in fetch() geworfen wird und wir diesen allgemeinen Error auffangen,
+    // und einen spezifischeren, von uns selbst implementierten Error werfen
+    try {
+
+        response = await fetch(url);
+    
+    } catch(error){
+
+        throw new NetworkError("NetworkError was thrown!", error);
+    }
+
+    if (!response.ok){
+
+        throw new HttpError("HttpError was thrown!", response.status);
+    }
+
+    let data: unknown;
+
+    try {
+        data = await response.json();
+    
+    } catch(error){
+
+        throw new ParseError("ParseError was thrown!", error);
+    }
+
+    if (!validator(data)){
+
+        throw new ValidationError("ValidationError was thrown!");
+    }
+
+    return data;
+}
+
+
+
+// 7.
+
+function handleApiError(error: unknown): void {
+
+    if (error instanceof NetworkError) {
+        console.error("Netzwerkfehler", error.cause);
+
+    } else if (error instanceof HttpError) {
+        console.error("HTTP-Fehler", error.status);
+
+    } else if (error instanceof ParseError) {
+        console.error("Parsing-Fehler", error.cause);
+
+    } else if (error instanceof ValidationError) {
+        console.error("Validierungsfehler", error.message);
+
+    } else if (error instanceof Error) {
+        console.error("Sonstiger Fehler", error.message);
+
+    } else {
+        console.error("Unbekannter Fehler", error);
+    }
+}
+
+handleApiError(new Error("Unbekannter Fehler"));
+handleApiError("Ein Fehler");
+handleApiError(42);
+handleApiError(null);
+
+
+
+// 8.
+
+function handleApiError2(error: unknown): void {
+
+    if (error instanceof NetworkError) {
+        console.error("Netzwerkfehler", error.cause);
+
+    } else if (error instanceof HttpError) {
+
+        console.error("HTTP-Status:", error.status);
+
+        switch (error.status) {
+
+            case 401:
+                console.error("Anmeldung erforderlich");
+                break;
+
+            case 403:
+                console.error("Keine Berechtigung");
+                break;
+
+            case 404:
+                console.error("Ressource nicht gefunden");
+                break;
+
+            case 429:
+                console.error("Zu viele Anfragen");
+                break;
+
+            case 500:
+                console.error("Interner Serverfehler");
+                break;
+
+            default:
+                console.error("Allgemeiner HTTP-Fehler");
+        }
+
+    } else if (error instanceof ParseError) {
+        console.error("Parsing-Fehler", error.cause);
+
+    } else if (error instanceof ValidationError) {
+        console.error("Validierungsfehler", error.message);
+
+    } else if (error instanceof Error) {
+        console.error("Sonstiger Fehler", error.message);
+
+    } else {
+        console.error("Unbekannter Fehler", error);
+    }
+}
+
+const httpError401= new HttpError(("HttpError of status 401 thrown!"), 401);
+const httpError403 = new HttpError(("HttpError of status 403 thrown!"), 403);
+const httpError404 = new HttpError(("HttpError of status 404 thrown!"), 404);
+const httpError429 = new HttpError(("HttpError of status 429 thrown!"), 429);
+const httpError500 = new HttpError(("HttpError of status 500 thrown!"), 500);
+
+handleApiError(httpError401);
+handleApiError(httpError403);
+handleApiError(httpError404);
+handleApiError(httpError429);
+handleApiError(httpError500);
+handleApiError(new HttpError("Bad Request", 400));
+
+
+
+// 9.
+
+type User = {
+    id: number;
+    name: string;
+    email: string;
+};
+
+
+function isUser(value: unknown): value is User {
+
+    return (
+
+        typeof value === "object" &&
+        value !== null &&
+        "id" in value &&
+        typeof value.id === "number" &&
+        "name" in value &&
+        typeof value.name === "string" &&
+        "email" in value &&
+        typeof value.email === "string"
+    )
+}
+
+
+type Post = {
+    id: number;
+    userId: number;
+    title: string;
+    body: string;
+};
+
+
+function isPost(value: unknown): value is Post {
+
+    return (
+
+        typeof value === "object" &&
+        value !== null &&
+        "id" in value &&
+        typeof value.id === "number" &&
+        "userId" in value &&
+        typeof value.userId === "number" &&
+        "title" in value &&
+        typeof value.title === "string" &&
+        "body" in value &&
+        typeof value.body === "string"
+    )
+}
+
+
+function isUserArray(value: unknown): value is User[] {
+
+    return (
+
+        Array.isArray(value) && 
+        value.every(isUser)
+    )
+}
 
 
 
 
+async function testSuccessfulRequests(): Promise<void> {
+
+    try {
+
+        // Hier geben wir User explizit an. Bei den übrigen Aufrufen wird T anhand des übergebenen Type Guards inferiert
+        const user01 = await fetchData<User>(userUrl, isUser);
+
+        const post01 = await fetchData(postUrl, isPost);
+
+        const userArray01 = await fetchData(usersUrl, isUserArray);
+
+
+        console.log(user01.name);
+        console.log(post01.title);
+        console.log(userArray01.length);
+    
+    } catch(error){
+
+        // handleApiError() bekommt hier einfach error durch catch Block und ordnet innerhalb dessen einem spezifischen Error zu, statt direkt hier also einfach
+        // nochmal eine Funktion die sich darum kümmert anstatt den Code hier einzufügen
+        handleApiError(error);
+    }
+}
 
 
 
+// 10.
+
+async function testNetworkError(): Promise<void> {
+
+    try {
+
+        await fetchData(networkErrorUrl, isUser);
+    
+    } catch(error){
+
+        handleApiError(error);
+    }
+};
+
+// machen wir hier nicht, weil in main genau das aufgerufen wird und nicht auf top-level:
+// const testNetworkError01 = await testNetworkError();
+
+
+
+// 11.
+
+async function testHttpError(): Promise<void> {
+
+    try {
+        await fetchData(invalidUserUrl, isUser);
+    
+    } catch(error){
+
+        handleApiError(error);
+    }
+}
+
+
+
+
+// 12.
+
+async function testParseError(): Promise<void> {
+
+    try {
+        await fetchData(invalidJsonUrl, isUser);
+
+    } catch (error) {
+
+        handleApiError(error);
+
+        if (error instanceof ParseError) {
+
+            if (error.cause instanceof SyntaxError) {
+
+                console.log(error.cause.message);
+            }
+        }
+    }
+}
+
+
+async function testValidationError(): Promise<void> {
+
+    try {
+        await fetchData(userUrl, isPost);
+    
+    } catch(error){
+
+        // besitzen das ursprüngliche Fehlerobjekt bereits über die Catch-Variable error
+        // können dasselbe Fehlerobjekt sowohl an handleApiError() übergeben als auch anschließend selbst überprüfen:
+
+        handleApiError(error);
+
+        if (error instanceof ParseError) {
+
+            if (error.cause instanceof SyntaxError) {
+
+                console.log(error.cause.message);
+            }
+        }
+    }
+}
+
+
+
+// 13.
+
+async function returnError(): Promise<HttpError> {
+
+    return new HttpError("HttpErrow was thrown!", 404)
+}
+
+async function throwError(): Promise<User> {
+
+    throw new HttpError("HttpErrow was thrown!", 404)
+}
+
+
+async function testReturnVsThrow(): Promise<void> {
+
+    try {
+
+        const httpError01 = await returnError();
+
+        console.log(httpError01);
+
+        
+    } catch(error){
+
+        console.log(error);
+    }
+
+
+    try{
+
+        const httpError02 = await throwError();
+
+        console.log(httpError02);
+    
+    } catch(error){
+
+        console.log(error);
+    }
+}
+
+
+// 14.
+
+
+async function main(): Promise<void> {
+
+    console.log("\n--- Aufgabe 5: Fehlerpropagation ---");
+    await upperFunction1();
+    await upperFunction2();
+
+    console.log("\n--- Aufgabe 9: Erfolgreiche Anfragen ---");
+    await testSuccessfulRequests();
+
+    console.log("\n--- Aufgabe 10: Netzwerkfehler ---");
+    await testNetworkError();
+
+    console.log("\n--- Aufgabe 11: HTTP-Fehler ---");
+    await testHttpError();
+
+    console.log("\n--- Aufgabe 12a: Parsing-Fehler ---");
+    await testParseError();
+
+    console.log("\n--- Aufgabe 12b: Validierungsfehler ---");
+    await testValidationError();
+
+    console.log("\n--- Aufgabe 13: Return vs. Throw ---");
+    await testReturnVsThrow();
+}
+
+main().catch(console.error);
 
 
 
